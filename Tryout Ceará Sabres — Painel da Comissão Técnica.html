@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tryout Ceará Sabres — Painel da Comissão Técnica</title>
+<meta name="claude:search" content="Painel interativo para a comissão técnica do tryout de futebol americano Ceará Sabres. Mostra ranking geral dos atletas, líderes por teste (L Drill, 5/10/5, salto em distância, apoio, sprint de 40 jardas), desempenho por grupo e pontos da ficha a conferir. Parecido com um scouting report ou combine dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#e3e6ea;--ac:#c8102e;--hi:#fff3d6;--ok:#12805c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1217;--card:#181c23;--tx:#eceff4;--mut:#98a2b3;--bd:#2a303a;--ac:#ff4d63;--hi:#3a3015;--ok:#43c59e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1217;--card:#181c23;--tx:#eceff4;--mut:#98a2b3;--bd:#2a303a;--ac:#ff4d63;--hi:#3a3015;--ok:#43c59e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--mut);margin:2px 0 14px}
+.g{display:grid;gap:12px}
+.k{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.c2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.kv{font-size:24px;font-weight:700;line-height:1.1}.kl{color:var(--mut);font-size:12px}.kn{font-size:12px}
+.ld{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.ld ol{margin:6px 0 0;padding-left:18px}.ld li{font-size:13px;margin:2px 0}.ld b{float:right;margin-left:6px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{cursor:pointer;color:var(--mut);font-weight:600;user-select:none}
+th:nth-child(2),td:nth-child(2),th:first-child,td:first-child{text-align:left}
+td.t{background:var(--hi);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.bar{height:8px;border-radius:4px;background:var(--bd);min-width:60px}.bar i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+ul.f{margin:0;padding-left:18px}ul.f li{margin:4px 0}
+.mut{color:var(--mut)}
+svg text{fill:var(--mut);font-size:10px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Tryout Ceará Sabres — Painel da Comissão Técnica</h1>
+<p class="sub">Resultados da ficha de avaliação geral. Para cada teste vale a melhor das duas tentativas (T1/T2). Pontuação geral: média dos testes normalizados de 0 a 100 entre os atletas avaliados.</p>
+<div class="g k" id="kpi"></div>
+<div class="ld" id="ld"></div>
+<div class="card" style="margin-top:12px">
+<h2>Ranking geral</h2>
+<div class="chips" id="chips"></div>
+<div class="tw"><table id="tb"></table></div>
+<p class="mut" style="margin:8px 0 0;font-size:12px">Células destacadas = top 3 do teste. Clique no cabeçalho para ordenar. Ranking só para atletas com pelo menos 4 dos 5 testes.</p>
+</div>
+<div class="g c2">
+<div class="card"><h2>Velocidade × explosão</h2><svg id="sc" viewBox="0 0 360 230" width="100%"></svg><div id="lg" class="mut" style="font-size:12px"></div></div>
+<div class="card"><h2>Por grupo</h2><div class="tw"><table id="gr"></table></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>Pontos da ficha a conferir antes de decidir</h2><ul class="f" id="fl"></ul></div>
+</div>
+<script>
+// [n,grupo,nome,camisa,L1,L2,A1,A2,J1,J2,apoio,S1,S2]
+const D=[[1,"A","Allekys Jorge Ferreira de Oliveira",6,8.56,8.59,4.75,4.87,2.21,2.32,42,5.06,5.00],
+[2,"A","Amarilo Figueiredo Camelo",4,8.95,9.75,5.37,5.18,2.08,2.02,32,5.36,5.40],
+[3,"A","André Luiz Alves da Silva",8,10.55,11.42,6.50,8.37,1.45,1.85,10,7.12,7.44],
+[5,"A","Artur Alves Rodrigues",2,10.44,10.21,5.62,5.59,2.03,1.99,19,6.52,6.12],
+[8,"A","Claus Martins Silva",5,8.39,9.00,4.62,4.69,2.14,2.17,30,5.18,5.28],
+[9,"A","Danilo de Sousa Nascimento",3,9.10,9.10,4.94,5.32,1.95,2.07,30,6.13,6.25],
+[10,"A","David Sousa Bandeira",7,8.66,8.94,4.93,4.84,2.18,2.32,16,5.63,5.56],
+[14,"A","Francisco Cunha de Oliveira Neto",1,9.66,9.47,5.63,5.56,1.86,1.76,26,6.50,6.56],
+[17,"B","Gabriel Freitas",null,9.58,8.96,5.56,5.75,null,1.96,36,5.46,5.40],
+[19,"B","Gabriel Vinicius Mendes Braga",null,9.12,8.93,5.37,5.38,1.79,1.85,39,7.20,5.77],
+[30,"B","João Pedro de Castro Guedes",null,9.63,8.78,5.06,5.21,null,null,35,5.26,5.08],
+[36,"C","Kauan Mendes da Silva Coelho",1,10.23,9.69,5.62,5.88,2.54,2.54,50,5.77,5.40],
+[37,"C","Lucas Anderson Dourado de Aguiar",3,11.34,11.15,6.50,6.31,1.63,1.52,16,8.00,6.75],
+[44,"C","Paulo Sérgio Colares Machado",null,null,null,null,null,1.77,1.69,22,null,null,1],
+[45,"C","Pedro Adalberto de Sousa Neto",2,9.71,9.16,5.37,5.15,2.18,2.06,25,6.21,5.71],
+[46,"D","Pedro Vinicius Bernardes Castelo",1,9.30,8.84,5.00,4.88,2.27,2.24,35,5.06,5.10],
+[47,"D","Ricardo da Silva Filho",2,9.29,8.86,5.57,5.57,2.06,1.95,37,5.20,5.12],
+[48,"D","Romolo Carneiro Araujo dos Santos",4,8.94,9.07,4.75,5.00,1.99,2.23,22,5.91,6.23],
+[49,"D","Romulo Marques Leite",6,9.55,9.08,5.38,5.25,2.37,2.40,58,5.33,8.33],
+[51,"D","Sávio Beperlyan de Holanda Borges",8,9.55,10.81,5.28,6.00,1.88,1.73,27,6.20,5.99],
+[56,"D","Victor de Castro Galvão",7,10.10,9.48,5.75,5.68,2.01,2.04,10,6.32,6.16],
+[57,"D","Weshlley Oliveira Alves",3,9.09,9.00,5.32,5.06,2.29,2.36,34,5.40,5.19],
+[59,"D","Yago Kalil Sudário Vieira",5,10.59,9.56,5.81,5.50,2.01,2.17,50,6.61,6.71],
+[60,"D","Yan Brito Cardoso",9,11.53,10.73,6.29,6.25,1.50,1.51,9,6.67,7.37]];
+const GC={A:"#3b82f6",B:"#f59e0b",C:"#10b981",D:"#a855f7"};
+const T=[{k:"ld",l:"L Drill",low:1,u:" s"},{k:"ci",l:"5/10/5",low:1,u:" s"},{k:"lj",l:"Long Jump",low:0,u:" m"},{k:"ap",l:"Apoio",low:0,u:" reps"},{k:"sp",l:"Sprint 40yd",low:1,u:" s"}];
+const nums=a=>a.filter(x=>typeof x==="number");
+const best=(a,low)=>{const v=nums(a);return v.length?(low?Math.min(...v):Math.max(...v)):null};
+const f=(x,d=2)=>x==null?"—":x.toFixed(d).replace(".",",");
+const R=D.map(r=>({n:r[0],g:r[1],nome:r[2],cam:r[3],ld:best([r[4],r[5]],1),ci:best([r[6],r[7]],1),lj:best([r[8],r[9]],0),ap:r[10],sp:best([r[11],r[12]],1),chk:!r[13]}));
+const rng={};T.forEach(t=>{const v=nums(R.map(r=>r[t.k]));rng[t.k]=[Math.min(...v),Math.max(...v)]});
+R.forEach(r=>{const s=[];T.forEach(t=>{if(r[t.k]!=null){const[a,b]=rng[t.k];s.push(100*(t.low?(b-r[t.k]):(r[t.k]-a))/(b-a))}});r.nt=s.length;r.sc=s.reduce((x,y)=>x+y,0)/s.length});
+const C=R.filter(r=>r.chk);
+const topN=(k,low,n=3)=>R.filter(r=>r[k]!=null).sort((a,b)=>low?a[k]-b[k]:b[k]-a[k]).slice(0,n);
+const sh=n=>{const p=n.split(" ");return p[0]+" "+p[p.length>2&&["de","da","do","dos"].includes(p[1])?2:1]};
+// KPIs
+const kp=[["Check-ins",C.length+" / 60",f(C.length/60*100,1)+"% de presença"]];
+T.forEach(t=>{const b=topN(t.k,t.low,1)[0];kp.push([t.l==="Apoio"?"Máx. apoio":"Melhor "+t.l,f(b[t.k],t.k==="ap"?0:2)+t.u,sh(b.nome)])});
+kp.push(["Média de apoio",f(C.reduce((s,r)=>s+r.ap,0)/C.length,1)+" reps","só check-ins confirmados"]);
+document.getElementById("kpi").innerHTML=kp.map(k=>`<div class="card"><div class="kl">${k[0]}</div><div class="kv">${k[1]}</div><div class="kn mut">${k[2]}</div></div>`).join("");
+// leaders
+document.getElementById("ld").innerHTML=T.map(t=>`<div class="card"><h2>${t.l}</h2><ol>${topN(t.k,t.low).map(r=>`<li>${sh(r.nome)}<b>${f(r[t.k],t.k==="ap"?0:2)}</b></li>`).join("")}</ol></div>`).join("");
+// table
+let flt="Todos",sk="rk",sd=1;
+const ranked=[...R].filter(r=>r.nt>=4).sort((a,b)=>b.sc-a.sc);ranked.forEach((r,i)=>r.rk=i+1);
+const T3={};T.forEach(t=>T3[t.k]=new Set(topN(t.k,t.low).map(r=>r.n)));
+const cols=[["rk","#"],["nome","Atleta"],["g","Grupo"],...T.map(t=>[t.k,t.l]),["sc","Pontuação"]];
+function draw(){
+ const rows=R.filter(r=>flt==="Todos"||r.g===flt).sort((a,b)=>{const x=a[sk]??(sk==="rk"?999:-1),y=b[sk]??(sk==="rk"?999:-1);if(typeof x==="string")return x.localeCompare(y)*sd;return(x-y)*sd});
+ document.getElementById("tb").innerHTML="<thead><tr>"+cols.map(c=>`<th data-k="${c[0]}">${c[1]}${sk===c[0]?(sd>0?" ▲":" ▼"):""}</th>`).join("")+"</tr></thead><tbody>"+rows.map(r=>`<tr><td>${r.rk||"—"}</td><td>${r.nome}${r.chk?"":" ⚠"}</td><td><span class="dot" style="background:${GC[r.g]}"></span>${r.g}${r.cam?"-"+r.cam:""}</td>${T.map(t=>`<td class="${T3[t.k].has(r.n)?"t":""}">${f(r[t.k],t.k==="ap"?0:2)}</td>`).join("")}<td><div style="display:flex;gap:6px;align-items:center;justify-content:flex-end"><div class="bar" style="width:70px"><i style="width:${r.sc}%"></i></div>${f(r.sc,0)}${r.nt<5?"*":""}</div></td></tr>`).join("")+"</tbody>";
+ document.querySelectorAll("th").forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=(k==="sc"||k==="lj"||k==="ap")?-1:1}draw()});
+}
+document.getElementById("chips").innerHTML=["Todos","A","B","C","D"].map(g=>`<button class="chip${g==="Todos"?" on":""}" data-g="${g}">${g==="Todos"?g:"Grupo "+g}</button>`).join("");
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{flt=b.dataset.g;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));draw()});
+draw();
+// scatter
+const P=C.filter(r=>r.sp!=null&&r.lj!=null),X0=4.8,X1=7.4,Y0=1.4,Y1=2.7,sx=v=>40+(v-X0)/(X1-X0)*300,sy=v=>200-(v-Y0)/(Y1-Y0)*180;
+let s="";for(let v=5;v<=7;v+=.5)s+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="20" y2="200" stroke="var(--bd)"/><text x="${sx(v)}" y="214" text-anchor="middle">${f(v,1)}</text>`;
+for(let v=1.5;v<=2.5;v+=.5)s+=`<line x1="40" x2="340" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--bd)"/><text x="34" y="${sy(v)+3}" text-anchor="end">${f(v,1)}</text>`;
+s+=`<text x="190" y="228" text-anchor="middle">Sprint 40yd (s) — menor é melhor →</text><text x="10" y="12">Long Jump (m) ↑</text>`;
+s+=P.map(r=>`<circle cx="${sx(r.sp)}" cy="${sy(r.lj)}" r="5.5" fill="${GC[r.g]}" fill-opacity=".85"><title>${r.nome}: ${f(r.sp)} s | ${f(r.lj)} m</title></circle>`).join("");
+document.getElementById("sc").innerHTML=s;
+document.getElementById("lg").innerHTML=Object.keys(GC).map(g=>`<span style="margin-right:10px"><span class="dot" style="background:${GC[g]}"></span>Grupo ${g}</span>`).join("")+"<br>Canto inferior direito do gráfico = lento e pouco explosivo; canto superior esquerdo = rápido e explosivo.";
+// groups
+const avg=(a)=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+document.getElementById("gr").innerHTML="<thead><tr><th>Grupo</th><th>Presença</th><th></th><th>Sprint</th><th>Long Jump</th><th>Apoio</th></tr></thead><tbody>"+Object.keys(GC).map(g=>{const m=C.filter(r=>r.g===g);return`<tr><td><span class="dot" style="background:${GC[g]}"></span>${g}</td><td>${m.length}/15</td><td><div class="bar"><i style="width:${m.length/15*100}%"></i></div></td><td>${f(avg(nums(m.map(r=>r.sp))))}</td><td>${f(avg(nums(m.map(r=>r.lj))))}</td><td>${f(avg(m.map(r=>r.ap)),1)}</td></tr>`}).join("")+"</tbody>";
+// flags
+const FL=["<b>Gabriel Freitas (17):</b> Long Jump T1 marcado X; T2 consta 1,96, mas há anotação 2,44 na ficha. Confirmar a marca.",
+"<b>Gabriel Vinicius (19):</b> sprint T1 7,20 contra T2 5,77 (diferença grande) e Long Jump com rasuras. O sprint conta o melhor tempo.",
+"<b>João Pedro Guedes (30):</b> sem Long Jump registrado; as anotações de sprint na ficha (6,06 / 5,47) divergem do digitado (5,26 / 5,08).",
+"<b>Romulo (49):</b> sprint T2 8,33 contra T1 5,33, provável erro de digitação. O melhor tempo (5,33) foi mantido.",
+"<b>André (3):</b> L Drill T2 pode ser 11,42 ou 11,02; o 5/10/5 T2 de 8,37 destoa muito do T1 (6,50).",
+"<b>Claus (8) e Francisco Neto (14):</b> Long Jump com rasuras ou valores conflitantes (2,14 rasurado; 1,71 contra 1,86).",
+"<b>Paulo Sérgio (44):</b> sem check-in, mas com Long Jump e apoio na ficha. Está na tabela (⚠), fora do ranking e das médias.",
+"<b>Camisas do grupo B</b> não foram registradas, e há tempos avulsos nos rodapés das fichas A e B sem atleta associado.",
+"<b>Número de apoio:</b> o painel original mostra média de 29,6 por incluir o atleta 44; só com check-ins confirmados a média é 29,9."];
+document.getElementById("fl").innerHTML=FL.map(x=>"<li>"+x+"</li>").join("")+"<li class='mut'>* Pontuação com menos de 5 testes (dados incompletos).</li>";
+</script>
+</body>
+</html>
